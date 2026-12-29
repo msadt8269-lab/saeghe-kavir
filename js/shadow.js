@@ -13,7 +13,7 @@ float objSun(vec3 p,vec3 g){
   float R=L==0?1.4:L==1?5.:8.,sum=0.,cnt=0.;
   for(int i=0;i<8;i++){float a=(float(i)+ig)*2.4,s=sqrt((float(i)+.5)/8.)*R;vec2 o=vec2(cos(a),sin(a))*s,u=(e.xy+o)/r*.5+.5;float d=texelFetch(uSD,ivec2(clamp(u,0.,.9999)*2048.)+ivec2(L&1,L>>1)*2048,0).r*rg,zz=z+dot(o,sl)-bias-tx*(abs(sl.x)+abs(sl.y))*.5;if(d<zz){sum+=zz-d;cnt+=1.;}}
   float w=cnt>0.?clamp(sum/cnt*.0052,tx*1.1,R):tx*1.1,l=0.; // قطر خورشید در آسمان حدود نیم درجه است
-  for(int i=0;i<14;i++){float a=(float(i)+ig)*2.4,s=sqrt((float(i)+.5)/14.)*w;vec2 o=vec2(cos(a),sin(a))*s;l+=texture(uSM,vec3(clamp((e.xy+o)/r*.5+.5,.5/2048.,1.-.5/2048.)*.5+vec2(L&1,L>>1)*.5,(z+dot(o,sl)-bias)/rg));}
+  for(int i=0;i<14;i++){float a=(float(i)+ig)*2.4,s=sqrt((float(i)+.5)/14.)*w;vec2 o=vec2(cos(a),sin(a))*s;l+=texture(uSM,vec3(clamp((e.xy+o)/r*.5+.5,.5/2048.,1.-.5/2048.)*.5+vec2(L&1,L>>1)*.5,(z+dot(o,sl)-bias)/rg));if(i==5&&(cnt<.5&&l>5.999||cnt>7.5&&l<.001))return l/6.;} // آفتاب یا سایهٔ یکدست؛ بقیهٔ نمونه‌ها چیزی عوض نمی‌کنند
   return l/14.;}
 float sunVis(vec3 p,vec3 g){float t=terrainSun(p);return t>.001&&dot(g,uSun)>0.?t*objSun(p,g):t;}
 `;
@@ -47,13 +47,15 @@ function terrainShadow(sun) {
 function drawShadows(T, near, casters) {
   const s = T.sun, key = W.seed + G.time + (SEA ? 'sea' : ''), C = SH.c; if (SH.key !== key) { SH.key = key; SH.frame = 0; terrainShadow(s); }
   const r = SH.r = V.norm(V.cross([0, 1, 0], s)), u = SH.u = V.cross(s, r), k2 = Math.tan(fov / 2) ** 2 * (1 + aspect * aspect), n0 = Math.min(140, Math.max(60, V.dist(P.pos, camP) + P.spec.rad * 1.3 || 60)), sp = G.pilot && camP[1] - groundAt(camP[0], camP[2]) < 45 ? [near, 22, 170, 2300] : [near, n0, 380, 2300];
+  // شیدر نقشه‌ها را به ترتیب ۰، ۱، ۳، ۲ می‌پرسد. جسمی که سایه‌اش تمام‌وکمال داخل نقشهٔ جلوتر می‌افتد در نقشهٔ بعدی هیچ‌وقت خوانده نمی‌شود، پس آنجا کشیده نمی‌شود
+  const PRE = [[], [0], [0, 1, 3], []], held = (i, p, rad) => PRE[i].some(k => { const o = k * 4, q = C[o + 3], m = q * .9 - rad - 9, d = -V.dot(p, s) - C[o + 2], fall = (p[1] + rad + 60) / Math.max(s[1], .05); return Math.abs(V.dot(p, r) - C[o]) < m && Math.abs(V.dot(p, u) - C[o + 1]) < m && d - rad > -q && d + rad + fall < q; });
   const B = batch('shadow'), J = [];
   for (let i = 0; i < SHL; i++) {
-    if (i === 3 && SH.frame % 2) continue; // نقشهٔ تأسیسات ثابت است و یک فریم در میان تازه می‌شود
+    if (i === 3 && SH.frame % 4) continue; // نقشهٔ تأسیسات ثابت است و هر چهار فریم تازه می‌شود
     let w = [0, 0, 0], q = 1760; if (i < 3) { const a = sp[i], b = sp[i + 1], d = Math.min(b, (a + b) / 2 * (1 + k2)); w = V.add(camP, camF, d); q = Math.pow(1.05, Math.ceil(Math.log(Math.sqrt((b - d) ** 2 + k2 * b * b)) / Math.log(1.05))) * 1.08; }
     const t = 2 * q / SHN, x = Math.round(V.dot(w, r) / t) * t, y = Math.round(V.dot(w, u) / t) * t, z = -V.dot(w, s), zs = 2 / (2 * q + SHUP); C.set([x, y, z, q], i * 4);
     const vp = new Float32Array([r[0] / q, u[0] / q, -s[0] * zs, 0, r[1] / q, u[1] / q, -s[1] * zs, 0, r[2] / q, u[2] / q, -s[2] * zs, 0, -x / q, -y / q, (-z + q + SHUP) * zs - 1, 1]);
-    const seen = (p, rad) => Math.abs(V.dot(p, r) - x) < q + rad && Math.abs(V.dot(p, u) - y) < q + rad && -V.dot(p, s) - z < q + rad;
+    const seen = (p, rad) => Math.abs(V.dot(p, r) - x) < q + rad && Math.abs(V.dot(p, u) - y) < q + rad && -V.dot(p, s) - z < q + rad && !held(i, p, rad);
     J.push({ i, vp, seen, L: B.add(casters.filter(q => seen(q[2], q[3])), true) });
   }
   B.end(); const us = use(SH.p); blend(); depth(true); poly(1.5, 2);

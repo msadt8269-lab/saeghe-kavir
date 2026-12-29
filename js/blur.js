@@ -46,11 +46,17 @@ function beginBlur(proj) {
 function moved(c, mat) { // جابه‌جایی جسم از فریم قبل، به شکل ماتریس
   const p = c.pm; c.pm = mat; return p && !BLR.cut ? M4.mul(p, rigidInv(mat)) : IDENT;
 }
+// جسمی که نسبت به زمین کمتر از یک‌دهم پیکسل جابه‌جا شده، همان سرعتی را دارد که از حرکت دوربین حساب می‌شود
+function moves(m, d, h) {
+  if (d === IDENT) return false; const x = m[12], y = m[13], z = m[14], a = Math.hypot(d[0] * x + d[4] * y + d[8] * z + d[12] - x, d[1] * x + d[5] * y + d[9] * z + d[13] - y, d[2] * x + d[6] * y + d[10] * z + d[14] - z), t = Math.hypot(d[0] - 1, d[1], d[2], d[4], d[5] - 1, d[6], d[8], d[9], d[10] - 1);
+  return (a + t * 12) * BLR.k * h / Math.max(V.dist([x, y, z], camP), 1) > .1;
+}
 function endBlur(near) {
   const gl = R.gl, w = gl.canvas.width, h = gl.canvas.height; if (!BLR.on) { BLR.prev = BLR.vp; return; }
   depth(false); target(CLD.vf); let u = use(BLR.cam_); const D_ = u.uD = CLD.sc.depthTexture;
   u.uA = BLR.vp; u.uB = BLR.prev; u.uCam = camP; u.uR = camR; u.uU = camU; u.uF = camF;
   u.uT = [Math.tan(fov / 2) * aspect, Math.tan(fov / 2)]; u.uNF = [near, 32000]; u.uFull = [w, h]; u.uK = BLR.k; draw(R.quad);
+  movers = movers.filter(q => moves(q[1], q[2], h));
   if (movers.length) {
     target(CLD.vo); depth(true, false); poly(-2, -8); u = use(BLR.obj);
     u.uVP = R.vp; u.uA = BLR.vp; u.uB = BLR.prev; u.uFull = [w, h]; u.uK = BLR.k;

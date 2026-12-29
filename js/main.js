@@ -99,12 +99,15 @@ function renderFrame() {
   u.uR = camR; u.uU = camU; u.uF = camF; air(u); u.uCamY = camP[1];
   u.uT = [Math.tan(fov / 2) * aspect, Math.tan(fov / 2)]; u.uNight = T.night; depth(true, false); draw(R.quad); depth(true);
 
-  u = use(R.main); setup(u); u.uRfK = MIR.uk; u.uRf = MIR.on ? MIR.t.texture : null; if (!SEA) drawGround(32000);
-  poly(0, 0); const foot = G.pilot && !kc; if (!SEA) drawPave(foot); poly(-5, -24); for (const c of craters) { let m = c.mat; if (foot) { m = m.slice(); m[13] -= .74; } draw(W.craters[c.m], m); } if (!kc) drawTracks(); poly();
+  u = use(R.main); setup(u); u.uRfK = MIR.uk; u.uRf = MIR.on ? MIR.t.texture : null;
+  // زمین گران‌ترین سطح است، پس بعد از ساختمان‌ها و درخت‌ها کشیده می‌شود تا پشت آن‌ها رنگ نشود
   if (!SEA) { drawCells(W.scatter, W.cells, 9000); draw(W.wall); drawCells(W.sheds, W.shedCells, 30000); drawInst(inView); drawCells(W.wires, W.wireCells, 1700); for (const r of W.rotors) if (inView(r.p, 38, 14000)) draw(W.rotor, r.m); }
+  const land = () => { if (!SEA) drawGround(32000);
+  poly(0, 0); const foot = G.pilot && !kc; if (!SEA) drawPave(foot); poly(-5, -24); for (const c of craters) { let m = c.mat; if (foot) { m = m.slice(); m[13] -= .74; } draw(W.craters[c.m], m); } if (!kc) drawTracks(); poly(); }, wet = SEA || !lake || inView([lake.x, lake.y, lake.z], Math.max(lake.rx, lake.rz) * 1.4, 1e5); // آب نیمه‌شفاف است و زمینِ زیرش باید قبلش باشد
+  if (wet) { land(); drawWater(air); }
   // فهرست‌ها گروه‌گروه: جت‌های هم‌رنگ با هم، آدم‌ها با هم
   const B = batch('main'), SK = new Map(), skin = (id, hot) => { const k = id + hot; return (SK.get(k) || SK.set(k, { id, hot, L: [] }).get(k)).L; }, tn = L => L.map(q => [q[0], q[1]]);
-  for (const j of W.jets) if (inView(j.pos, 14, 6000)) { skin(j.id, 0).push(...tn(V.dist(j.pos, camP) < 1500 ? j.parts : j.parts.slice(0, 1))); } drawWater(air);
+  for (const j of W.jets) if (inView(j.pos, 14, 6000)) { skin(j.id, 0).push(...tn(V.dist(j.pos, camP) < 1500 ? j.parts : j.parts.slice(0, 1))); }
 
 
   for (const { c, l, parts, dl } of shown) {
@@ -118,7 +121,7 @@ function renderFrame() {
   if (!kc) for (const b of bullets) { const a = lookAxes(V.norm(b.vel)); list.push([b.team === 'us' ? W.meshes.tracer : W.meshes.tracerE, M4.basis(b.pos, a.r, a.u, a.f)]); }
   const L0 = B.add(list); for (const s of SK.values()) s.L = B.add(s.L); for (const [h, l] of men) men.set(h, B.add(l)); B.end();
   B.go(L0); for (const s of SK.values()) { skinUniforms(s.id); if (s.hot) u.uHeat = .85; B.go(s.L); if (s.hot) u.uHeat = -1; }
-  for (const [h, l] of men) { if (vis === 2) u.uHeat = h; B.go(l); } if (vis === 2) u.uHeat = -1;
+  for (const [h, l] of men) { if (vis === 2) u.uHeat = h; B.go(l); } if (vis === 2) u.uHeat = -1; if (!wet) land();
   if (G.mode === 'fly' || G.mode === 'pause') draw(W.meshes.ring, M4.basis(G.ring, [1, 0, 0], [0, 1, 0], [0, 0, -1]), G.ringCd ? [.35, .35, .35] : [1, 1, 1]);
   if (G.mode === 'fly' || G.mode === 'pause') drawGates();
   blend('alpha'); u.uAlpha = .34; for (const q of folk) if (q.a) { draw(q.m, q.mat); movers.push([q.m, q.mat, moved(q.o, q.mat)]); } for (const { c, l, parts, dl } of shown) { const g = W.planes[c.spec.id].glass; if (g && l < 1400 && !(c === P && G.pilot)) { draw(g, parts[0][1]); movers.push([g, parts[0][1], dl]); } } u.uAlpha = 1; blend();

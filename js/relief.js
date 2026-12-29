@@ -44,4 +44,5 @@ function buildTerrain(pal) {
   }
   W.ground = cells; return [v, I.slice(0, n)];
 }
-function drawGround(far, fine = 4200) { for (const c of W.ground) if (inView(c.p, c.r, far)) V.dist(c.p, camP) - c.r < fine ? draw(W.terrain, IDENT, TINT1, c.a, c.n) : draw(W.terrain, IDENT, TINT1, c.a2, c.n2); }
+// نزدیک‌ها اول: تپهٔ جلویی، زمین پشتش را پیش از رنگ شدن حذف می‌کند
+function drawGround(far, fine = 4200) { const L = W.ground.filter(c => inView(c.p, c.r, far)); for (const c of L) c.d = V.dist(c.p, camP) - c.r; L.sort((a, b) => a.d - b.d); for (const c of L) V.dist(c.p, camP) - c.r < fine ? draw(W.terrain, IDENT, TINT1, c.a, c.n) : draw(W.terrain, IDENT, TINT1, c.a2, c.n2); }

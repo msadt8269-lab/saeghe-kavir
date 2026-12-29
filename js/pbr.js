@@ -75,10 +75,10 @@ void main(){
   if(id==1){float rb=vC.r/max(vC.b,.01),rd=smoothstep(1.62,2.3,rb),sl=smoothstep(1.16,1.05,rb)*step(.7,vC.r);
     float a=ns(vW.xz*.004),b=ns(vW.xz*.03+a*4.),st=1.-smoothstep(.76,.93,N.y);
     float mac=.70+.30*a+.26*b;mac*=mix(1.,.74,smoothstep(.62,.72,ns(vW.xz*.011+7.))*.55);
-    float dz=ns(vW.xz*.0023+17.)*.62+ns(vW.xz*.019)*.26+ns(vW.xz*.6)*.12,dL=step(.56,dz)*step(st,.25)*step(rd,.3);vec3 o1=dom(dL*${TL.dune}.,dL>.5?1./21.:1./9.,vec3(0,1,0));vec4 a1=A,b1=B;vec3 o2=dom(0.,1./71.,vec3(0,1,0));float k=exp(-d*.0045);
+    float dz=ns(vW.xz*.0023+17.)*.62+ns(vW.xz*.019)*.26+nx(vW.xz*.6)*.12,dL=step(.56,dz)*step(st,.25)*step(rd,.3);vec3 o1=dom(dL*${TL.dune}.,dL>.5?1./21.:1./9.,vec3(0,1,0));vec4 a1=A,b1=B;vec3 o2=dom(0.,1./71.,vec3(0,1,0));float k=exp(-d*.0045);
     vec4 sa=mix(A,a1,.25+.6*k),sb=mix(B,b1,.25+.6*k);vec3 so=o1*k+o2*.75*exp(-d*.0007);
     vec2 r=vec2(ns((vW.xz+vec2(5,0))*.05),ns((vW.xz+vec2(0,5))*.05))-ns(vW.xz*.05);so.xz-=r*.42*exp(-d*.0009);
-    float gL=0.;if(d<420.){float gk=ns(vW.xz*.045+a*5.)*.55+ns(vW.xz*.31+2.)*.30+ns(vW.xz*2.9)*.15;gL=step(.53,gk)*step(st,.3)*${TL.gravel}.;if(gk<.36&&st<.12)gL=${TL.crack}.;if(sl>.4)gL=${TL.crack}.;} // لکه‌های سنگ‌ریزه میان شن
+    float gL=0.;if(d<420.){float gk=ns(vW.xz*.045+a*5.)*.55+nx(vW.xz*.31+2.)*.30+nx(vW.xz*2.9)*.15;gL=step(.53,gk)*step(st,.3)*${TL.gravel}.;if(gk<.36&&st<.12)gL=${TL.crack}.;if(sl>.4)gL=${TL.crack}.;} // لکه‌های سنگ‌ریزه میان شن
     if(uFoot>.5){float nk=exp(-d*.045);vec3 o3=dom(gL,1./1.9,vec3(0,1,0));vec4 a3=A;vec3 o4=dom(0.,1./.43,vec3(0,1,0));so=mix(so,so*.18+o3*.42+o4*.34*exp(-d*.16),nk);sa=mix(sa,sa*.30+a3*.38+A*.32,nk);} // خاک ریزدانه برای کسی که روی زمین راه می‌رود
     vec3 al=sa.rgb*2.*mix(mac,1.,.35);c=mix(vec3(dot(c,vec3(.33,.5,.17))),c,.76);
     { // خاک‌های گوناگون دشت: ریگ تیره، رس روشن، آبراهه و بوته‌زار
@@ -114,7 +114,7 @@ ro=sb.z;ao=.62+.5*sa.a;float fm=0.;
     if(sl>0.){float w1=exp(-d*.0012),e1=smoothstep(.10,.0,vorE(vW.xz/62.+ns(vW.xz*.02)*.5)),e2=w1>.02?smoothstep(.13,.0,vorE(vW.xz/11.))*w1:0.,wt=smoothstep(.53,.66,ns(vW.xz*.0021+3.)*.72+ns(vW.xz*.013)*.28); // ترک‌های چندضلعی و جاهای خیس
       c=mix(c,lin(vec3(.80,.795,.775))*(.86+.2*b)*(1.-.17*max(e1*.75,e2)),sl);al=mix(al,vec3(1.),sl*.85);so*=1.-.9*sl;if(d<500.){vec3 oc=dom(${TL.crack}.,1./2.4,vec3(0,1,0));float kc=sl*exp(-d*.008);al*=mix(vec3(1),A.rgb*2.,kc*.55);so+=oc*.5*kc;}c=mix(c,lin(vec3(.50,.55,.56)),wt*sl*.75);ro=mix(ro,mix(.62,.05,wt),sl);ao=mix(ao,1.,sl);wet=wt*sl;so*=1.-.94*wet;}
     if(d<2600.&&st<.3){ // پهنه‌های بافت‌دار: رُس ترک‌خورده در گودی‌ها، ماسهٔ موج‌دار، و سنگ‌ریزهٔ کوبیدهٔ محوطه
-      vec2 e=abs(vW.xz)-uSite;float s0=smoothstep(14.,-10.,max(e.x,e.y)),fp=(1.-smoothstep(.10,.26,st))*(1.-sl)*(1.-rd*.6)*(1.-fm),q=ns(vW.xz*.0042+a*2.+70.)*.6+ns(vW.xz*.021+9.)*.28+ns(vW.xz*.19)*.12,k1=exp(-d*.0013),k2=exp(-d*.014);
+      vec2 e=abs(vW.xz)-uSite;float s0=smoothstep(14.,-10.,max(e.x,e.y)),fp=(1.-smoothstep(.10,.26,st))*(1.-sl)*(1.-rd*.6)*(1.-fm),q=ns(vW.xz*.0042+a*2.+70.)*.6+ns(vW.xz*.021+9.)*.28+nx(vW.xz*.19)*.12,k1=exp(-d*.0013),k2=exp(-d*.014);
       float cl=smoothstep(.55,.62,q)*fp*(1.-s0),du=smoothstep(.44,.36,q)*fp*(1.-s0);
       if(cl>.01){vec3 o7=dom(${TL.crack}.,1./2.6,vec3(0,1,0));vec3 t7=A.rgb*2.*(.55+.55*A.a);vec3 o8=dom(${TL.crack}.,1./8.3,vec3(0,1,0));vec3 t8=A.rgb*2.*(.7+.4*A.a);c*=mix(vec3(1),mix(t8,t7,.2+.6*k2)*vec3(1.04,1.03,1.02),cl*k1);so=mix(so,o7*1.1*k2+o8*.5,cl*k1);}
       if(du>.01){vec3 o7=dom(${TL.dune}.,1./26.,vec3(0,1,0));so=mix(so,so*.4+o7*1.6,du*k1);c*=mix(vec3(1),A.rgb*2.*(.5+A.a)*vec3(1.05,1.03,.99),du*k1*.8);if(uFoot>.5&&d<40.){vec3 o9=dom(${TL.ground}.,1./.9,vec3(0,1,0));float k9=du*exp(-d*.09);c*=mix(vec3(1),A.rgb*2.,k9*.8);so+=o9*.35*k9;}}

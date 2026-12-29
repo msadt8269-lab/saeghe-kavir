@@ -108,10 +108,22 @@ class Mesh {
   }
 }
 
+// مقدار h2 برای خانه‌های ۱۰۲۴- تا ۱۰۲۳؛ هر تکسل: خودش، راستی، بالایی، بالا-راستی. دورتر از آن تکرار می‌شود
+function noiseTable() {
+  const N = 2048, F = v => v - Math.floor(v), h = new Uint8Array(N * N), a = new Uint8Array(N * N * 4), w = i => i < N / 2 ? i : i - N;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let p = F(w(x) * .1031), q = F(w(y) * .1030); const d = p * (q + 33.33) + q * (p + 33.33); p += d; q += d; h[y * N + x] = Math.round(F((p + q) * p) * 255); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = (y * N + x) * 4, X = x + 1 & N - 1, Y = (y + 1 & N - 1) * N; a[o] = h[y * N + x]; a[o + 1] = h[y * N + X]; a[o + 2] = h[Y + x]; a[o + 3] = h[Y + X]; }
+  const t = new THREE.DataTexture(a, N, N); t.needsUpdate = true; return t;
+}
+
 function initGL(canvas) {
   if (!initGfx(canvas)) return false;
   const NOISE = `float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
+  // چهار گوشهٔ هر خانه یک‌جا از جدول آماده خوانده می‌شود؛ همان عددهای h2، ولی خیلی ارزان‌تر
+  // nx: همان بدون جدول، برای چند لکهٔ زمین که دور از مرکز نقشه هم باید سر جای خودشان بمانند
+  float nx(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+  uniform highp sampler2D uNz;float ns(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 k=texelFetch(uNz,ivec2(i)&2047,0);vec2 m=mix(k.xz,k.yw,f.x);return mix(m.x,m.y,f.y);}`;
+  R.nz = noiseTable();
   R.main = prog(PBR_VS, NOISE + SKY_GLSL + CLOUD_GLSL + SHADOW_GLSL + PBR_FS, false, true);
   R.skyP = prog(`attribute vec3 aP;varying vec2 q;void main(){q=aP.xy;gl_Position=vec4(aP.xy,.99999,1.);}`, NOISE + SKY_GLSL + SKY_FS);
   R.ptP = prog(`attribute vec4 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP;uniform float uS,uFogD;uniform vec3 uHor;varying vec4 c;varying float r;flat varying vec4 e;

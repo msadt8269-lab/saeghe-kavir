@@ -23,6 +23,7 @@ function prog(vs, fs, es3, gi) {
     if (n === 'uSD') { raw[n] = 15; continue; } // خواندن خام عمق سایه؛ واحد ۱۵ با نمونه‌بردار جدا
     U[n] = { value: /ampler/.test(m[1]) ? null : k ? new Float32Array((+k || 64) * SIZE[m[1]]) : M_ZERO[m[1]](), tex: /ampler/.test(m[1]) };
   }
+  if (U.uNz) U.uNz.value = R.nz;
   const make = defines => { const m = new THREE.RawShaderMaterial({ defines, vertexShader: V_, fragmentShader: F_, uniforms: U, glslVersion: THREE.GLSL3, side: THREE.DoubleSide });
   m.defaultAttributeValues = { aI: [0, 0, 0, 64], aK: [0, 0, 0] };
   // همان اول ساخته می‌شود تا وسط بازی مکث نیفتد. ساخت همه با هم شروع می‌شود و نتیجه را settle می‌گیرد؛ چند شیدر هم‌زمان ساخته می‌شوند
