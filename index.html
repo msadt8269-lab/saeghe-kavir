@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صاعقهٔ کویر</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div id="flash"></div><div id="load" hidden>نقشهٔ تازه ساخته می‌شود…</div>
+
+<section id="menu" class="screen">
+  <div class="panel">
+    <h1>صاعقهٔ کویر</h1>
+    <div class="seg side" data-key="side"><button data-v="us">اسکادران مهاجم</button><button data-v="ir">تیم ایران</button></div>
+    <p class="lead" id="lead"></p>
+    <div class="seg group" data-key="page"><button data-v="false" id="gJets">جنگنده‌ها</button><button data-v="true">پهپادهای رزمی</button></div>
+    <div id="planes" role="radiogroup" aria-label="هواپیمای شروع"></div>
+    <div id="info"></div>
+    <div class="opts">
+      <div class="opt"><span>زمان</span><div class="seg" data-key="time"><button data-v="dawn">سحر</button><button data-v="day">روز</button><button data-v="dusk">غروب</button><button data-v="night">شب</button></div></div>
+      <div class="opt"><span>رنگ</span><div class="seg" data-key="look" aria-label="رنگ‌آمیزی تصویر"><button data-v="film">سینمایی</button><button data-v="nat">طبیعی</button><button data-v="news">خبری</button></div></div>
+      <div class="pair"><div class="opt"><span>وضوح</span><div class="seg" data-key="res" aria-label="وضوح تصویر"><button data-v="auto">خودکار</button><button data-v="hd">1080</button><button data-v="qhd">2K</button><button data-v="uhd">4K</button></div></div><div class="opt"><span>ابر</span><div class="seg" data-key="clouds"><button data-v="clear">صاف</button><button data-v="few">پراکنده</button><button data-v="many">انبوه</button></div></div></div>
+      <div class="pair"><div class="opt"><span>نقشه</span><div class="seg" data-key="map"><button data-v="fixed">ثابت</button><button data-v="random">تصادفی</button></div></div><div class="opt"><span>کات‌سین</span><div class="seg" data-key="cut"><button data-v="true">باشد</button><button data-v="false">نباشد</button></div></div></div>
+      <div class="pair"><div class="opt"><span>سختی</span><div class="seg" data-key="diff"><button data-v="easy">آسان</button><button data-v="normal">عادی</button><button data-v="hard">سخت</button></div></div><div class="opt"><span>تاری</span><div class="seg" data-key="blur" aria-label="تاری حرکت"><button data-v="off">خاموش</button><button data-v="low">کم</button><button data-v="high">زیاد</button></div></div></div>
+      <div class="pair"><div class="opt"><span>بیسیم</span><div class="seg" data-key="radio"><button data-v="on">صدا</button><button data-v="text">متن</button><button data-v="off">خاموش</button></div></div><div class="opt"><span>رهگیری</span><div class="seg" data-key="kcam" aria-label="صحنهٔ رهگیری"><button data-v="true">باشد</button><button data-v="false">نباشد</button></div></div></div>
+      <div class="pair"><div class="opt"><span>هدایت</span><div class="seg" data-key="ctl"><button data-v="aim">ماوس</button><button data-v="keys">کیبورد</button><button data-v="real">واقعی</button></div></div>
+      <div class="opt"><span>دماغه بالا</span><div class="seg" data-key="invert"><button data-v="false">S / ↓</button><button data-v="true">W / ↑</button></div></div></div>
+    </div>
+    <div class="row"><button class="go" id="start">شروع پرواز</button><button class="ghost tale" id="tale">داستان</button><button class="ghost" id="help">راهنما</button></div>
+    <p class="fine">داستان و نقشهٔ تأسیسات ساختگی است و عددهای پرواز و رادار برآورد عمومی‌اند.</p>
+  </div>
+</section>
+
+<section id="story" class="screen center" hidden>
+  <div class="card">
+    <h2>داستان: صاعقهٔ کویر</h2>
+    <div class="camp" id="camp" role="group" aria-label="کمپین"><button data-camp="ir">ایران: شاهین</button><button data-camp="us">آمریکا: کبرا</button></div>
+    <p class="lead" id="taleLead"></p>
+    <div id="chapters"></div>
+    <div class="row"><button class="ghost" id="taleBack">منوی اصلی</button></div>
+  </div>
+</section>
+
+<section id="pause" class="screen center" hidden>
+  <div class="card">
+    <h2 id="pauseTitle">توقف</h2>
+    <div class="opt"><span>هدایت</span><div class="seg" data-key="ctl"><button data-v="aim">ماوس (سبک وارتاندر)</button><button data-v="keys">کیبورد ساده</button><button data-v="real">واقعی</button></div></div>
+    <dl class="keys">
+      <div data-c="aim"><dt>ماوس</dt><dd>جهت را نشان بده؛ جت خودش می‌پیچد</dd></div>
+      <div data-c="aim"><dt>کلیک چپ</dt><dd>توپ</dd></div>
+      <div data-c="aim"><dt><kbd>Space</kbd></dt><dd>شلیک موشک یا رها کردن بمب</dd></div>
+      <div data-c="keys real"><dt><kbd>Space</kbd></dt><dd>توپ</dd></div>
+      <div data-c="keys real"><dt><kbd>F</kbd></dt><dd>شلیک موشک یا رها کردن بمب</dd></div>
+      <div data-c="aim"><dt>کلیک راست <kbd>Z</kbd></dt><dd>زوم (نگه دار)</dd></div>
+      <div data-c="aim real"><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>دماغه پایین و بالا</dd></div>
+      <div data-c="keys"><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>پایین و بالا رفتن</dd></div>
+      <div data-c="aim real"><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>غلت به چپ و راست</dd></div>
+      <div data-c="keys"><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>پیچیدن به چپ و راست</dd></div>
+      <div><dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>سکان</dd></div>
+      <div><dt><kbd>Shift</kbd> <kbd>Ctrl</kbd></dt><dd>گاز زیاد و کم؛ چرخ ماوس هم. بالای ۸۰٪ پس‌سوز روشن می‌شود</dd></div>
+      <div><dt><kbd>X</kbd></dt><dd>قفل سخت رادار روی هدف؛ دوباره بزنی هدف بعدی. موشک راداری بدون قفل شلیک نمی‌شود</dd></div>
+      <div><dt><kbd>Y</kbd></dt><dd>حالت رادار جت: SRC، PD، HDN، TWS، ACM، IRST (هر جت حالت‌های خودش را دارد)</dd></div>
+      <div><dt><kbd>U</kbd></dt><dd>انتخاب هدف بعدی روی صفحهٔ رادار، بدون قفل</dd></div>
+      <div><dt><kbd>Caps Lock</kbd> <kbd>R</kbd></dt><dd>سلاح بعدی؛ Caps Lock را نگه دار و با چرخ ماوس یا عدد انتخاب کن</dd></div>
+      <div><dt><kbd>B</kbd></dt><dd>چف و فلر</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd>چرخاندن دوربین دور جت با ماوس: نگه دار، یا یک بار کوتاه بزن تا آزاد بماند. چرخ ماوس دور و نزدیک می‌کند</dd></div>
+      <div data-c="keys real"><dt>کشیدن ماوس</dt><dd>با کلیک نگه‌داشته، دوربین دور جت می‌چرخد</dd></div>
+      <div data-c="aim"><dt><kbd>Alt</kbd></dt><dd>دوربین روی هدف (نگه دار)</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>تغییر دوربین</dd></div>
+      <div data-c="aim"><dt><kbd>F</kbd></dt><dd>فلپ، برای پیچ در سرعت کم</dd></div>
+      <div data-c="keys real"><dt><kbd>K</kbd></dt><dd>فلپ</dd></div>
+      <div><dt><kbd>J</kbd></dt><dd>اجکت؛ بیرون پریدن از جت</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>روی زمین، بعد از اجکت: پرواز با پهپاد FPV</dd></div>
+      <div><dt><kbd>1</kbd> تا <kbd>8</kbd></dt><dd>بعد از اجکت و پناه گرفتن: سرباز، تانک، FPV، پهپاد رزمی، خلبان، واکنش سریع، تک‌تیرانداز، خمپاره‌زن (برای هلیکوپتر دشمن)</dd></div>
+      <div><dt><kbd>F</kbd> <kbd>G</kbd> <kbd>B</kbd></dt><dd>سرباز: دید اول‌شخص، نارنجک، تک‌تیر یا رگبار</dd></div>
+      <div><dt><kbd>Q</kbd> <kbd>T</kbd> <kbd>E</kbd></dt><dd>واکنش سریع: بزرگ‌نمایی دوربین، دید در شب و حرارتی، نارنجک گیج‌کننده</dd></div>
+      <div><dt><kbd>Space</kbd> <kbd>C</kbd></dt><dd>هلیکوپتر: بالا رفتن، پایین آمدن و فرود</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>ترمز هوایی</dd></div>
+      <div><dt><kbd>G</kbd></dt><dd>چرخ‌ها</dd></div>
+      <div><dt><kbd>O</kbd></dt><dd>بیسیم: کمک خواستن؛ نزدیک‌ترین هم‌تیمی‌ها سراغ هدف یا مهاجمت می‌آیند</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>نقشهٔ بزرگ</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd>فرمان اسکادران</dd></div>
+      <div><dt><kbd>1</kbd> تا <kbd>9</kbd></dt><dd>نشستن روی جت یا پدافند دیگر</dd></div>
+      <div><dt><kbd>0</kbd></dt><dd>تیم ایران: ۱۵ خرداد و شهاب ثاقب؛ تیم مهاجم: Typhoon</dd></div>
+      <div><dt><kbd>`</kbd></dt><dd>کلید بالای Tab: جت‌های دیگری که عدد ندارند</dd></div>
+      <div><dt><kbd>Tab</kbd></dt><dd>عوض کردن گروه: جنگنده‌ها یا پهپادهای رزمی؛ بعد با عدد انتخاب کن</dd></div>
+      <div><dt>دوربین پهپاد</dt><dd>V دوربین دماغه، T دید حرارتی</dd></div>
+      <div><dt>چشمی پدافند</dt><dd>همهٔ پدافندها دید اول‌شخص دارند؛ V آن را با دید بیرون عوض می‌کند. کلیک راست زوم، T دید حرارتی (پانتسیر، تونگوسکا و پدافند حرارتی). وسط چشمی را روی دایره ببر و شلیک کن</dd></div>
+      <div><dt>اتاقک</dt><dd>روی هدف در صفحهٔ رادار کلیک کن تا قفل شود؛ Space یا دکمهٔ قرمز شلیک، کلیک راست نزدیک شدن به صفحه، C نگاه به اطراف، V دید بیرون</dd></div>
+      <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>پشت پدافند: راندن خودرو؛ دوربردها برای شلیک باید بایستند</dd></div>
+      <div><dt><kbd>L</kbd></dt><dd>برد صفحهٔ رادار: خودکار، ۵، ۱۰ یا ۲۰ کیلومتر</dd></div>
+      <div data-c="aim"><dt><kbd>-</kbd> <kbd>=</kbd></dt><dd>حساسیت ماوس</dd></div>
+      <div><dt><kbd>P</kbd> <kbd>N</kbd></dt><dd>توقف، قطع صدا</dd></div>
+    </dl>
+    <ol class="plan" id="plan-us">
+      <li>سایت‌های موشکی و رادارها را با موشک ضدرادار F-16 یا F/A-18 از دور بزن، بعد با F-35 و A-10 ادامه بده.</li>
+      <li>شش ساختمان روی زمین را نابود کن. B-1B ده بمب دارد و F-117 بی‌صدا نزدیک می‌شود.</li>
+      <li>با B-2 روی هر تالار زیرزمینی دو بمب سنگرشکن بینداز.</li>
+      <li>موشک راداری: پهلو بده تا سرعتت نسبت به رادار صفر شود، بعد چف بریز. جلوی پدافند زمینی باید نشانک را وسط نوارِ زیر هشدار نگه داری و پایین بپری؛ اگر زود از ناچ بیرون بیایی موشک دوباره پیدایت می‌کند. زدن رادارها کار را آسان‌تر می‌کند. موشک حرارتی: پس‌سوز را ببند و فلر بریز.</li>
+      <li>از منطقه خارج شو. حلقهٔ نورانی جنوب، مهمات و بدنه را کامل می‌کند.</li>
+    </ol>
+    <ol class="plan" id="plan-ir" hidden>
+      <li>موج‌های مهاجم از جنوب می‌آیند. F-14 با موشک دوربرد زودتر از همه می‌زند و Su-35 بیشترین موشک را دارد.</li>
+      <li>B-2 را پیش از رسیدن به تالارها بزن. اگر هر دو تالار نابود شوند، باخته‌ای.</li>
+      <li>کلید ۸ و ۹ تو را پشت پدافند می‌نشاند. زدن دوبارهٔ همان کلید سایت بعدی را می‌گیرد. با W A S D خودرو را جابه‌جا کن.</li>
+      <li>پشت پدافند، با ماوس بچرخ، با کلیک چپ توپ و با Space موشک شلیک کن. دست نزنی، نشانه خودش هدف را دنبال می‌کند.</li>
+    </ol>
+    <div class="row"><button class="go" id="resume">ادامه</button><button class="ghost" id="quit">منوی اصلی</button></div>
+  </div>
+</section>
+
+<section id="end" class="screen center" hidden>
+  <div class="card">
+    <h2 id="endTitle"></h2><p id="endWhy"></p>
+    <dl class="res" id="endStats"></dl>
+    <div class="row"><button class="go" id="again">پرواز دوباره</button><button class="ghost" id="redo" hidden>دوباره</button><button class="ghost" id="back">منوی اصلی</button></div>
+  </div>
+</section>
+
+<script src="js/three.js"></script><script src="js/gfx.js"></script><script src="js/gl.js"></script><script src="js/atmosphere.js"></script><script src="js/clouds.js"></script><script src="js/shadow.js"></script><script src="js/mirror.js"></script><script src="js/water.js"></script><script src="js/lands.js"></script><script src="js/blur.js"></script><script src="js/plume.js"></script><script src="js/air.js"></script><script src="js/grade.js"></script><script src="js/post.js"></script><script src="js/photos.js"></script><script src="js/surfaces.js"></script><script src="js/pbr.js"></script><script src="js/procgen.js"></script><script src="js/airframe.js"></script><script src="js/jets.js"></script><script src="js/jets2.js"></script><script src="js/jets3.js"></script><script src="js/jets4.js"></script><script src="js/jets5.js"></script><script src="js/buildings.js"></script><script src="js/models.js"></script><script src="js/ground.js"></script><script src="js/world.js"></script><script src="js/relief.js"></script><script src="js/props.js"></script>
+<script src="js/audio.js"></script><script src="js/phys.js"></script><script src="js/arms.js"></script><script src="js/roster2.js"></script><script src="js/defence.js"></script><script src="js/radar.js"></script><script src="js/roster3.js"></script><script src="js/cabin.js"></script><script src="js/sight.js"></script><script src="js/control.js"></script><script src="js/game.js"></script><script src="js/ai.js"></script><script src="js/cine.js"></script><script src="js/people.js"></script><script src="js/body.js"></script><script src="js/machines.js"></script><script src="js/killcam.js"></script><script src="js/eject.js"></script><script src="js/war.js"></script><script src="js/command.js"></script><script src="js/gunplay.js"></script><script src="js/sniper.js"></script><script src="js/mortar.js"></script><script src="js/hud.js"></script><script src="js/scope.js"></script><script src="js/speech.js"></script><script src="js/radio.js"></script><script src="js/cast.js"></script><script src="js/face.js"></script><script src="js/anat.js"></script><script src="js/human.js"></script><script src="js/fight.js"></script><script src="js/story.js"></script><script src="js/chapter1.js"></script><script src="js/chapter2.js"></script><script src="js/chapter3.js"></script><script src="js/sea.js"></script><script src="js/us1.js"></script><script src="js/us2.js"></script><script src="js/us3.js"></script><script src="js/main.js"></script>
+</body>
+</html>

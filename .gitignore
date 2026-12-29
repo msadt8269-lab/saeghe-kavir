@@ -1,0 +1,4 @@
+# فقط نسخهٔ آخر بازی در مخزن می‌ماند
+dist/*
+!dist/SaegheKavir.zip
+!dist/راهنما.txt
